@@ -1,0 +1,68 @@
+### ไฟล์นี้ใช้กับส่วนขยาย REST Client ของ VS Code (กด Send Request เหนือแต่ละคำขอ)
+@base = http://localhost:3000/v1/equipments
+
+### 200 รายการอุปกรณ์ แบ่งหน้า
+GET {{base}}?page=1&limit=5
+
+### 200 กรองตามหมวด
+GET {{base}}?category=camera
+
+### 200 ค้นหาจากชื่อหรือรหัสครุภัณฑ์
+GET {{base}}/search?q=EQ-000
+
+### 200 ดูรายการเดียว
+GET {{base}}/1
+
+### 404 ไม่พบ
+GET {{base}}/9999
+
+### 400 id ไม่ใช่จำนวนเต็มบวก
+GET {{base}}/abc
+
+### 201 เพิ่มอุปกรณ์
+POST {{base}}
+Content-Type: application/json
+
+{ "name": "โดรนถ่ายภาพ DJI", "assetCode": "EQ-0100", "category": "camera", "pricePerDay": 650.5, "stock": 2 }
+
+### 409 รหัสครุภัณฑ์ซ้ำ (ส่งซ้ำอีกครั้ง)
+POST {{base}}
+Content-Type: application/json
+
+{ "name": "โดรนอีกตัว", "assetCode": "EQ-0100", "category": "camera", "pricePerDay": 650, "stock": 1 }
+
+### 400 ราคาเป็นข้อความ
+POST {{base}}
+Content-Type: application/json
+
+{ "name": "x", "assetCode": "EQ-0101", "category": "av", "pricePerDay": "abc", "stock": 1 }
+
+### 400 ราคาติดลบ
+POST {{base}}
+Content-Type: application/json
+
+{ "name": "x", "assetCode": "EQ-0103", "category": "av", "pricePerDay": -5, "stock": 1 }
+
+### 200 แก้ไขบางเขตข้อมูล (เปลี่ยน id ให้ตรงกับรายการที่เพิ่งสร้าง)
+PATCH {{base}}/11
+Content-Type: application/json
+
+{ "pricePerDay": 700 }
+
+### 400 PATCH body ว่าง
+PATCH {{base}}/11
+Content-Type: application/json
+
+{}
+
+### 200 ยืมอุปกรณ์ (stock ลดทีละหนึ่ง)
+POST {{base}}/7/borrow
+
+### 400 ยืมอุปกรณ์ที่ stock เป็น 0
+POST {{base}}/10/borrow
+
+### 404 ยืมอุปกรณ์ที่ไม่มี
+POST {{base}}/9999/borrow
+
+### 204 ลบ
+DELETE {{base}}/11
